@@ -305,6 +305,7 @@
   function begin() {
     if (started) return;
     started = true;
+    keyAudio();
     $("crt").classList.remove("wait");
     if (Number.isFinite(JUMP)) { clockStart = now() - JUMP; syncAudio(); return; }
     clockStart = now() - startTime();
@@ -404,8 +405,47 @@
   }).join("")}</div>`).join("");
   document.querySelectorAll(".k").forEach(el => { keyEls[el.dataset.k] = keyEls[el.dataset.k] || el; });
   const SHIFTED = { '"': "'", "(": "9", ")": "0", "{": "[", "}": "]", ":": ";", "_": "-", "!": "1", "$": "4", ">": ".", "*": "8", "+": "=" };
+  // ================= keystroke sound =================
+  // a real typing recording (window.KEYS_SOUND, embedded as a data URI so it also works from file://)
+  // plays while the screen is typing and the song is silent: the lead-in before the music and the ending.
+  // it loops underneath and fades in on each key, then out shortly after the typing stops.
+  const KEYSOUND = S.keysound !== false && !!window.KEYS_SOUND;
+  const KEYVOL = S.keyvolume ?? 0.1, KEYHOLD = 0.25;
+  let kctx = null, kgain = null, kready = false;
+  function keyAudio() {
+    if (!KEYSOUND || kctx) return;
+    try {
+      kctx = new (window.AudioContext || window.webkitAudioContext)();
+      kgain = kctx.createGain(); kgain.gain.value = 0;
+      // soften the clicks: roll off the sharp highs so the typing sits calm and far back
+      const soft = kctx.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 2200; soft.Q.value = 0.5;
+      kgain.connect(soft); soft.connect(kctx.destination);
+      const bin = atob(window.KEYS_SOUND.split(",")[1]), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      kctx.decodeAudioData(bytes.buffer, buf => {
+        const src = kctx.createBufferSource(); src.buffer = buf; src.loop = true;
+        src.connect(kgain); src.start();
+        kready = true;
+      }, () => { kctx = null; });
+    } catch (_) { kctx = null; }
+  }
+  function clack() {
+    if (!kctx || !kready) return;
+    if (kctx.state === "suspended") kctx.resume();
+    const g = kgain.gain, t = kctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    if ((audio && audioLive && !audio.paused) || paused || document.hidden) {
+      g.linearRampToValueAtTime(0, t + 0.4);          // the music has taken over: get out of the way
+      return;
+    }
+    g.linearRampToValueAtTime(KEYVOL, t + 0.12);       // keys are moving: typing sound on
+    g.setValueAtTime(KEYVOL, t + KEYHOLD);
+    g.linearRampToValueAtTime(0, t + KEYHOLD + 0.35);  // stops shortly after the last key
+  }
+
   function press(ch) {
     if (!ch) return;
+    clack(ch);
     const named = ["⌫", "Enter"].includes(ch);
     const keys = [named ? ch : ch === " " ? " " : (SHIFTED[ch] || ch.toUpperCase())];
     if (!named && (SHIFTED[ch] || /[A-Z]/.test(ch))) keys.push("Shift");
