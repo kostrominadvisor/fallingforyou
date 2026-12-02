@@ -2,12 +2,12 @@
 
 **A reusable CRT code-editor lyric visualizer engine in vanilla JavaScript and CSS, configured for "fallingforyou" by The 1975.**
 
-Built by [ryo-builds](https://github.com/ryo-builds) · **Live Demo:** [ryo-builds.github.io/fallingforyou](https://ryo-builds.github.io/fallingforyou/)
+Built by [kostrominadvisor](https://github.com/kostrominadvisor) · **Live Demo:** [kostrominadvisor.github.io/fallingforyou](https://kostrominadvisor.github.io/fallingforyou/) · based on Lyric Code by [ryo-builds](https://github.com/ryo-builds) (MIT)
 
 ```text
   fallingforyou.js *   your_coat.ts   smoke.css   between_the_lines.md
   --------------------------------------------------------------------
-   1  /** fallingforyou.js · the 1975 // ryo-builds */
+   1  /** fallingforyou.js · the 1975 // kostrominadvisor */
    2  import { you } from "./your_coat";
    3  // TODO: say it before the song ends
    4 > if ( i.read === "between_the_lines" ) return again;█
@@ -17,7 +17,7 @@ Built by [ryo-builds](https://github.com/ryo-builds) · **Live Demo:** [ryo-buil
                       | <>   about_you          var |
                       +-----------------------------+
   --------------------------------------------------------------------
-  * 94 bpm   0 replies   Ln 4, Col 52   fallingforyou.js · ryo-builds
+  * 94 bpm   0 replies   Ln 4, Col 52   fallingforyou.js · kostrominadvisor
 ```
 
 ---
@@ -70,14 +70,14 @@ flowchart LR
 
 Open the live deployment in any modern browser:
 
-**[https://ryo-builds.github.io/fallingforyou/](https://ryo-builds.github.io/fallingforyou/)**
+**[https://kostrominadvisor.github.io/fallingforyou/](https://kostrominadvisor.github.io/fallingforyou/)**
 
 Click or press any key at the `$ node fallingforyou.js` prompt to boot the CRT sequence. To run with synced sound, drag and drop your own `.mp3` clip anywhere onto the browser window before or during playback.
 
 ### 2. Run Locally
 
 ```bash
-git clone https://github.com/ryo-builds/fallingforyou.git
+git clone https://github.com/kostrominadvisor/fallingforyou.git
 cd fallingforyou
 ```
 
@@ -102,7 +102,7 @@ xdg-open songs/fallingforyou/index.html
 
 Copyrighted audio files (`*.mp3`, `*.wav`, `*.m4a`, `*.flac`, `*.ogg`, `*.aac`) are intentionally excluded from this repository via `.gitignore`.
 
-To run **fallingforyou** with synchronized audio, supply your own legally obtained `35.8s` audio clip (`1:52.4` to `2:28.2` of *"fallingforyou"* by The 1975) using either method:
+To run **fallingforyou** with synchronized audio, supply your own legally obtained `35.8s` audio clip (`1:52.8` to `2:28.2` of *"fallingforyou"* by The 1975) using either method:
 
 1. **Local file placement:** Save the clip as `songs/fallingforyou/audio.mp3` and open `songs/fallingforyou/index.html`.
 2. **Live drag-and-drop:** Drag any `.mp3`, `.wav`, `.m4a`, or `.ogg` file directly onto the open browser tab at any point.

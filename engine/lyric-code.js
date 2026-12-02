@@ -1,5 +1,5 @@
 /*
-  Lyric Code engine — built by ryo-builds.
+  Lyric Code engine — built by ryo-builds (MIT) · adapted by kostrominadvisor.
   Each song folder defines window.SONG in index.html and loads this script.
   Lyrics resolve from inline SONG.lrc, a local lyrics.lrc, or lrclib.net.
 */
@@ -53,7 +53,7 @@
           <span><span class="hb" id="hb">*</span> <b id="bpm">72</b> bpm</span>
           <span id="probs">${PROBLEMS}</span>
           <span id="pos">Ln 1, Col 1</span>
-          <span>${escAttr(FILE)} · UTF-8 · JavaScript · ryo-builds</span>
+          <span>${escAttr(FILE)} · UTF-8 · JavaScript · kostrominadvisor</span>
         </div>
         <div id="editor"><div id="lines"></div></div>
         <div id="term"></div>
