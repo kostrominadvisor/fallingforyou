@@ -435,7 +435,7 @@
     const g = kgain.gain, t = kctx.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
     if ((audio && audioLive && !audio.paused) || paused || document.hidden) {
-      g.linearRampToValueAtTime(0, t + 0.4);          // the music has taken over: get out of the way
+      g.linearRampToValueAtTime(0, t + 1.5);          // the music has taken over: get out of the way
       return;
     }
     g.linearRampToValueAtTime(KEYVOL, t + 0.12);       // keys are moving: typing sound on
