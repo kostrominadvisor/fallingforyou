@@ -20,6 +20,7 @@
   const PROBLEMS = S.problems || "0 problems";
   const END = { mood: "sad", script: [], heartStops: 11, fadeAt: 13, powerOffAt: 16, after: 1.6, ...(S.ending || {}) };
   const OFFSET = S.offset || 0;            // shift all lyric times (seconds) if they feel early/late
+  const PRE = S.preroll || 0;              // seconds of audio before song time 0 (music fades in under the lead-in)
   const AUDIO_SRC = S.audio || null;       // optional audio file next to the page: auto-loads, synced (click-to-start gate)
   const BEATS = Array.isArray(S.beats) ? S.beats.map(b => Array.isArray(b) ? b : [b, 1]).sort((a, b) => a[0] - b[0]) : [];   // [[time, strength 0..1], ...]
   const KIND_OF = {};
@@ -247,7 +248,7 @@
   function useAudio(el) {
     audio = el;
     // when the audio runs out, the clock carries on from the end (for the ending)
-    audio.addEventListener("ended", () => { audioLive = false; paused = false; clockStart = now() - audio.duration; });
+    audio.addEventListener("ended", () => { audioLive = false; paused = false; clockStart = now() - (audio.duration - PRE); });
   }
 
   // drop an audio file anywhere onto the window to sync live playback + beat detection
@@ -265,8 +266,8 @@
       begin();
     } else {
       const t = songTime();
-      if (t >= 0) {
-        audio.currentTime = t;
+      if (t >= -PRE) {
+        audio.currentTime = t + PRE;
         audioLive = true;
         audio.play();
       }
@@ -281,14 +282,14 @@
     if (clockStart === null) return startTime();
     return paused ? pausedAt : now() - clockStart;
   }
-  function songTime() { return audio && audioLive ? audio.currentTime : clockTime(); }
+  function songTime() { return audio && audioLive ? audio.currentTime - PRE : clockTime(); }
   // the clock runs the silent lead-in (negative time); the audio takes over once the song reaches 0
   function syncAudio() {
     if (!audio || audioLive || paused || !started) return;
     const t = clockTime(), dur = audio.duration || Infinity;
-    if (t < 0 || t >= dur - 0.05) return;
+    if (t < -PRE || t >= dur - PRE - 0.05) return;
     audioLive = true;
-    audio.currentTime = t;
+    audio.currentTime = t + PRE;
     const p = audio.play();
     if (p && p.catch) p.catch(() => { audioLive = false; clockStart = now() - t; audio = null; });   // no audio: keep going on the clock
   }
@@ -434,7 +435,7 @@
     if (kctx.state === "suspended") kctx.resume();
     const g = kgain.gain, t = kctx.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
-    if ((audio && audioLive && !audio.paused) || paused || document.hidden) {
+    if ((audio && audioLive && !audio.paused && songTime() >= 0) || paused || document.hidden) {
       g.linearRampToValueAtTime(0, t + 1.5);          // the music has taken over: get out of the way
       return;
     }
