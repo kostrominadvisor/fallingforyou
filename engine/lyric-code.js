@@ -340,7 +340,7 @@
     addEventListener("pointerdown", go); addEventListener("keydown", go, true);
   }
   addEventListener("keydown", e => {
-    if (!started) return;
+    if (!started || (waiting && e.code === "Space")) return;
     if (e.code === "Space") {
       e.preventDefault();
       if (audio && audioLive) { audio.paused ? audio.play() : audio.pause(); }
@@ -496,11 +496,24 @@
   // END.mood "happy": warm glow, steady heart, hearts float up, fade out.
   let endE = null;
   const endShown = {};
+  const choice = END.script.find(row => row.choices);
+  let waiting = false, answer = "", waitTime = 0;
+  $("term").addEventListener("click", event => {
+    const button = event.target.closest("button[data-choice]");
+    if (!waiting || !button) return;
+    answer = choice.choices[button.dataset.choice];
+    waitTime = songTime() - (last + END.after + choice.at);
+    waiting = false;
+    if (paused) { clockStart = now() - pausedAt; paused = false; }
+  });
   function renderEnding(t) {
-    const e = t - (last + END.after);
+    let e = t - (last + END.after);
     const term = $("term");
     if (e < 0) {
       endE = null;
+      waiting = false;
+      answer = "";
+      waitTime = 0;
       if (term.style.display !== "none") {
         term.style.display = "none"; term.innerHTML = ""; flatlined = false;
         $("editor").classList.remove("over"); $("crt").classList.remove("off"); $("hb").classList.remove("dead");
@@ -510,6 +523,18 @@
       }
       return;
     }
+    // Keep the buttons mounted while the camera and heartbeat continue.
+    if (choice && e < choice.at + waitTime) {
+      waiting = false;
+      answer = "";
+      waitTime = 0;
+    }
+    if (waiting) return;
+    e -= waitTime;
+    if (choice && !answer && e >= choice.at) {
+      waiting = true;
+      e = choice.at;
+    }
     endE = e;
     term.style.display = "block";
     $("editor").classList.add("over");
@@ -517,9 +542,15 @@
     END.script.forEach((row, r) => { if (e >= row.at) active = r; });
     END.script.forEach((row, r) => {
       if (e < row.at) return;
-      const text = row.print ?? row.type ?? "";
+      if (row.choices && waiting) {
+        html += '&gt; ' + row.choices.map((label, i) =>
+          `<button type="button" data-choice="${i}">[ ${esc(label)} ]</button>`
+        ).join(" ") + '<span class="cursor blink"></span>';
+        return;
+      }
+      const text = row.choices ? "> " + answer : row.print ?? row.type ?? "";
       let n = text.length, moving = false;
-      if (row.type !== undefined) {
+      if (row.type !== undefined || row.choices) {
         const el = e - row.at;
         n = Math.min(text.length, Math.floor(el * (row.cps || 10)));
         moving = n < text.length;

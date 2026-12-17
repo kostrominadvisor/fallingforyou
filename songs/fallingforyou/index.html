@@ -12,6 +12,15 @@
 <style>
   #term .pink { color: #ff9cc8; font-weight: 700; text-shadow: 0 0 .6em rgba(255,140,190,.5); }
   #term .ans  { color: #ffffff; font-weight: 800; text-shadow: 0 0 .5em rgba(255,255,255,.35); }
+  #term { top: 20vh; width: 78vw; white-space: pre-wrap; font-size: clamp(12px, min(1.6vw, 2.7vh), 26px); }
+  #term button {
+    font: inherit; color: var(--accent); background: transparent; border: 0;
+    min-height: 44px; padding: 0 .5em; cursor: pointer; touch-action: manipulation;
+  }
+  #term button:hover, #term button:focus-visible {
+    color: white; text-shadow: 0 0 .6em var(--accent); outline: 1px dashed var(--accent);
+  }
+  @media (max-height: 500px) { #term { top: 11vh; line-height: 1.35; } }
 </style>
 </head>
 <body>
@@ -26,7 +35,7 @@
     shake: 0.9, typos: true,
     colors: { accent: "#ff8fbf", cursor: "#ffffff", keys: "205,205,228", glow: "255,160,205" },
     tabs: ["fallingforyou.js", "your_coat.ts", "smoke.css", "between_the_lines.md"], file: "fallingforyou.js",
-    problems: "0 replies",
+    problems: "1 love, infinite memories",
     intro: [
       { at: -3.0, code: [{ c: "cm", s: "/** fallingforyou.js · the 1975 // kostrominadvisor */" }] },
       { at: -1.95, code: [{ c: "kw", s: "import" }, { c: "pu", s: " { " }, { c: "key", s: "you" }, { c: "pu", s: " } " }, { c: "kw", s: "from" }, { c: "pu", s: " " }, { c: "str", s: '"./your_coat"' }, { c: "pu", s: ";" }] },
@@ -49,15 +58,20 @@
       [20.34, .86], [20.87, .76], [23.15, .82], [25.98, .76], [28.82, .8], [31.63, .81], [32.16, .9], [34.46, .49]],
     pulse: { from: 0.58, every: 0.7057, glow: 0.28, until: 35.84 },
     ending: {
-      mood: "happy", after: 0.25, fadeAt: 12, powerOffAt: 15,
+      mood: "happy", after: 0.25, fadeAt: 23, powerOffAt: 26,
       script: [
         { at: 0.0, type: "node fallingforyou.js", cps: 12, cls: "cmdline", prompt: true },
-        { at: 2.1, print: "? do you fancy sitting down with me?  (y/N)", cls: "cmdline",
-          hit: { amt: 0.2, red: 0.25, col: "255,150,195" }, status: '<span class="bad">1 question pending</span>' },
-        { at: 3.5, type: "> maybe", cps: 4, cls: "ans" },
-        { at: 6.0, print: "still falling for you...", cls: "pink",
-          hit: { amt: 0.3, red: 0.45, col: "255,110,170" }, status: '<span class="good" style="color:#ff9cc8">1 crush (unresolved)</span>', hearts: 16 },
-        { at: 7.6, type: "// i think i'm falling", cps: 8, cls: "cmt", prompt: true },
+        { at: 2.1, type: "// i fell for you once.", cps: 14, cls: "cmt" },
+        { at: 4.1, type: "// and i keep falling for you every day.", cps: 15, cls: "cmt" },
+        { at: 7.4, type: "? do you wanna keep falling in love with me?", cps: 15, cls: "cmdline",
+          hit: { amt: 0.2, red: 0.25, col: "255,150,195" } },
+        { at: 10.7, choices: ["yes", "always"], cps: 7, cls: "ans" },
+        { at: 12.3, print: "\u2713 feelings reciprocated", cls: "pink", hearts: 16,
+          hit: { amt: 0.3, red: 0.45, col: "255,110,170" } },
+        { at: 13.1, print: "\u2713 connection established", cls: "ok" },
+        { at: 13.9, print: "\u2713 0 unresolved feelings", cls: "ok" },
+        { at: 15, type: "const us = Infinity;", cps: 10, cls: "cmdline" },
+        { at: 17.7, type: "// i'm still falling for you. \u2661", cps: 10, cls: "pink" },
       ],
     },
     lrc: `
@@ -77,6 +91,6 @@
   };
 </script>
 <script src="keys.js?v=5"></script>
-<script src="../../engine/lyric-code.js?v=5"></script>
+<script src="../../engine/lyric-code.js?v=6"></script>
 </body>
 </html>
